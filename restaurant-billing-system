@@ -1,0 +1,112 @@
+import datetime
+
+menu = {
+    1: ("Burger", 150),
+    2: ("Pizza", 250),
+    3: ("Pasta", 200),
+    4: ("Fries", 100),
+    5: ("Coke", 50)
+}
+
+def show_menu():
+    print("\n========= MENU =========")
+    for key, value in menu.items():
+        print(f"{key}. {value[0]} - {value[1]} Rs")
+    print("0. Finish Order")
+    print("========================")
+
+def take_order():
+    order = {}
+
+    while True:
+        show_menu()
+        try:
+            choice = int(input("Enter item number: "))
+        except ValueError:
+            print("Enter valid number!")
+            continue
+
+        if choice == 0:
+            break
+
+        if choice in menu:
+            try:
+                qty = int(input("Enter quantity: "))
+                if qty <= 0:
+                    print("Quantity must be greater than 0")
+                    continue
+            except ValueError:
+                print("Enter valid quantity!")
+                continue
+
+            item_name, price = menu[choice]
+
+            if item_name in order:
+                order[item_name]["qty"] += qty
+            else:
+                order[item_name] = {
+                    "price": price,
+                    "qty": qty
+                }
+        else:
+            print("Invalid item number!")
+
+    return order
+
+def calculate_bill(order):
+    subtotal = sum(v["price"] * v["qty"] for v in order.values())
+    tax = subtotal * 0.05  # 5% GST
+    discount = 0
+
+    if subtotal > 1000:
+        discount = subtotal * 0.10
+
+    total = subtotal + tax - discount
+    return subtotal, tax, discount, total
+
+def print_bill(order, subtotal, tax, discount, total):
+    print("\n\n========= RESTAURANT BILL =========")
+    print("Item        Qty    Price")
+    print("----------------------------------")
+
+    for item, details in order.items():
+        price = details["price"] * details["qty"]
+        print(f"{item:<12} {details['qty']:<6} {price} Rs")
+
+    print("----------------------------------")
+    print(f"Subtotal        : {subtotal} Rs")
+    print(f"Tax (5%)        : {tax:.2f} Rs")
+    if discount > 0:
+        print(f"Discount (10%)  : -{discount:.2f} Rs")
+    print(f"Total           : {total:.2f} Rs")
+    print("==================================")
+    print("Thank you! Visit again 🙏")
+
+def save_bill(order, subtotal, tax, discount, total):
+    filename = f"bill_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
+    with open(filename, "w") as f:
+        f.write("========= RESTAURANT BILL =========\n")
+        for item, details in order.items():
+            f.write(f"{item} x{details['qty']} = {details['price'] * details['qty']} Rs\n")
+        f.write(f"\nSubtotal: {subtotal} Rs\n")
+        f.write(f"Tax: {tax:.2f} Rs\n")
+        if discount > 0:
+            f.write(f"Discount: -{discount:.2f} Rs\n")
+        f.write(f"Total: {total:.2f} Rs\n")
+        f.write("Thank you!\n")
+
+def main():
+    print("Welcome to Python Restaurant 🍽️")
+
+    order = take_order()
+
+    if not order:
+        print("No items ordered!")
+        return
+
+    subtotal, tax, discount, total = calculate_bill(order)
+    print_bill(order, subtotal, tax, discount, total)
+    save_bill(order, subtotal, tax, discount, total)
+
+if __name__ == "__main__":
+    main()
